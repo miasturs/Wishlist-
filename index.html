@@ -166,8 +166,8 @@ const norm=d=>({title:d.t||'Wishlist',items:(d.i||[]).map((x,k)=>{
 /* Enlaces cortos: 1) Supabase (#k=), 2) respaldo sin servidor (#l=)
    Pega aquí los datos de tu proyecto de Supabase (Project Settings → API).
    La clave "anon"/"publishable" es pública por diseño; el acceso real lo limita supabase.sql */
-const SUPABASE_URL='';   /* ej. 'https://abcdxyz.supabase.co' */
-const SUPABASE_KEY='';   /* ej. 'sb_publishable_...' o la clave anon 'eyJ...' */
+const SUPABASE_URL='https://vgfdqehatrsscbuewrih.supabase.co';
+const SUPABASE_KEY='sb_publishable_Njv_cL5BYd_vvC9FkxftOQ_1KQWVqC8';   // la que copiaste
 let lastWhy='';
 const sbOn=()=>/^https:\/\/[\w-]+\.supabase\.co\/?$/.test(SUPABASE_URL)&&SUPABASE_KEY.length>20;
 const sbCall=async(fn,args,ms)=>{
