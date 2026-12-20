@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi wishlist</title>
+<meta name="theme-color" content="#2740f0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232740f0'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle'%3E🎁%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#eef1f8;--ink:#0f1737;--ac:#2740f0;--tag:#ffd23f;--mute:#5b6485;--line:#d5dbec}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1040px;margin:auto;padding:36px 20px 90px}
+header{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:40px}
+header>div:first-child{flex:1 1 380px}
+#ttl{font:800 clamp(36px,8vw,64px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;color:var(--ac);background:none;border:0;border-bottom:2px solid transparent;padding:0 0 4px;width:100%;border-radius:0}
+#ttl:not([readonly]):hover{border-bottom-color:var(--line)}
+#stats{margin-top:6px;color:var(--mute)}#stats b{color:var(--ink)}
+.btns{display:flex;gap:10px}
+.btn{font:600 15px "Bricolage Grotesque",sans-serif;border:2px solid var(--ac);background:var(--ac);color:#fff;border-radius:10px;padding:10px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.sec{background:#fff;color:var(--ac)}
+.btn.ghost{background:none;border-color:transparent;color:var(--mute)}
+.btn:disabled{opacity:.6;cursor:wait}
+.banner{align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px 10px 16px;margin-bottom:28px}
+.vonly{display:none}.view .vonly{display:flex}.view .own{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:36px 20px}
+.ph{position:relative;margin-bottom:18px}
+.im{aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--line)}
+.im img{width:100%;height:100%;object-fit:cover;display:block}
+.np{width:100%;height:100%;display:grid;place-items:center;font:800 76px "Bricolage Grotesque",sans-serif;color:var(--ac);background:#dde3fb}
+.tag{position:absolute;left:10px;bottom:-14px;background:var(--tag);font-weight:800;font-size:18px;padding:2px 11px;border-radius:4px;transform:rotate(-3deg);box-shadow:0 2px 0 var(--ink)}
+.tag.x{background:#fff;font-weight:600;font-size:14px;box-shadow:0 2px 0 var(--line)}
+.st{font-size:13px;color:var(--mute)}
+h3{font-size:17px;font-weight:600;line-height:1.25;margin:1px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nt{font-size:14px;color:var(--mute)}
+.ln{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;margin-top:8px;font-size:14px}
+.go{color:var(--ac);font-weight:600}
+.ac button{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;text-decoration:underline;padding:2px 4px}
+.ac button:hover{color:var(--ink)}
+.empty{grid-column:1/-1;text-align:center;padding:64px 20px;border:2px dashed var(--line);border-radius:14px;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:26px;font-weight:800;letter-spacing:-.02em}
+.empty .btn{margin-top:18px}
+dialog{border:0;border-radius:14px;padding:24px;width:min(520px,calc(100% - 24px));max-height:92vh;background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(15,23,55,.55)}
+dialog h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 5px}
+label small{font-weight:400;color:var(--mute)}
+input,select{width:100%;font:16px "Bricolage Grotesque",sans-serif;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+input:focus,select:focus{border-color:var(--ac)}
+.row{display:flex;gap:10px;align-items:flex-end}.row>*{flex:1}.row .btn{flex:none}
+.row.end{justify-content:flex-end;margin-top:20px}
+#msg,#sm{display:block;min-height:20px;margin-top:6px;font-size:14px;color:var(--mute)}
+.pick{display:flex;gap:14px;align-items:center;margin-top:14px;padding:12px;border:1.5px dashed var(--line);border-radius:10px}
+.thumb{width:80px;height:80px;border-radius:8px;background:var(--paper);display:grid;place-items:center;overflow:hidden;font-size:28px;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.col{flex:1;display:flex;flex-direction:column;gap:8px}
+.mute{color:var(--mute);font-size:15px;margin:6px 0 14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;z-index:99}
+@media(max-width:560px){
+.wrap{padding-top:26px}.grid{grid-template-columns:repeat(2,1fr);gap:32px 12px}
+.btns{width:100%}.btns .btn{flex:1}
+dialog{margin:auto auto 0;width:100%;border-radius:14px 14px 0 0}
+}
+@media print{
+body{background:#fff}.own,.ac,.go,#toast{display:none!important}
+.grid{grid-template-columns:repeat(3,1fr)}.it{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner vonly"><span>Estás viendo una wishlist compartida.</span><a class="btn sec" id="mine">Crear la mía</a></div>
+  <header>
+    <div>
+      <input id="ttl" maxlength="60" aria-label="Título de la lista">
+      <p id="stats"></p>
+    </div>
+    <div class="btns own"><button class="btn sec" id="sh">Compartir</button><button class="btn" id="add">Agregar</button></div>
+  </header>
+  <main class="grid" id="grid"></main>
+</div>
+
+<dialog id="dlg"><form id="f">
+  <h2 id="dt"></h2>
+  <label for="u">Enlace del producto <small>(opcional)</small></label>
+  <div class="row"><input id="u" type="url" placeholder="https://tienda.com/producto"><button type="button" class="btn sec" id="fetch">Autocompletar</button></div>
+  <small id="msg"></small>
+  <div class="pick">
+    <div class="thumb"><img id="pv" alt="" referrerpolicy="no-referrer" hidden><span id="pvt">📷</span></div>
+    <div class="col"><button type="button" class="btn sec" id="up">Subir imagen</button><input id="iu" placeholder="o pega la URL de una imagen" aria-label="URL de imagen"></div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <label for="n">Nombre</label><input id="n" required maxlength="120">
+  <div class="row">
+    <div><label for="p">Precio</label><input id="p" inputmode="decimal" placeholder="0.00"></div>
+    <div><label for="c">Moneda</label><select id="c"><option>MXN</option><option>USD</option><option>EUR</option></select></div>
+  </div>
+  <label for="no">Nota <small>(talla, color, por qué lo quiero)</small></label><input id="no" maxlength="140">
+  <div class="row end"><button type="button" class="btn ghost" id="x">Cancelar</button><button class="btn">Guardar</button></div>
+</form></dialog>
+
+<dialog id="sd">
+  <h2>Compartir wishlist</h2>
+  <p class="mute">Quien tenga este enlace verá tu lista en solo lectura. Si cambias algo después, vuelve a compartir para actualizarla.</p>
+  <input id="lk" readonly aria-label="Enlace para compartir">
+  <div class="acts"><button class="btn" id="cp">Copiar enlace</button><a class="btn sec" id="wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn sec" id="ns">Compartir…</button><button class="btn sec" id="pdf">Guardar PDF</button></div>
+  <small id="sm"></small>
+  <div class="row end"><button class="btn ghost" id="cl">Cerrar</button></div>
+</dialog>
+<div id="toast" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s),KEY='wishlist.v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const okImg=u=>/^(https?:\/\/|data:image\/)/i.test(u||'')?u:'';
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}};
+let S,view=false,cur,tt;
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
+const say=t=>$('#msg').textContent=t;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch{return null}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('Sin espacio: usa imágenes más pequeñas')}};
+
+function num(v){let s=String(v||'').replace(/[^\d.,]/g,'');if(!s)return NaN;
+  const a=s.lastIndexOf('.'),b=s.lastIndexOf(',');
+  if(a>-1&&b>-1){const d=Math.max(a,b);s=s.slice(0,d).replace(/[.,]/g,'')+'.'+s.slice(d+1)}
+  else if(b>-1)s=/,\d{1,2}$/.test(s)?s.replace(',','.'):s.replace(/,/g,'');
+  else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');
+  return parseFloat(s)}
+const fmt=(n,c)=>{try{return new Intl.NumberFormat('es-MX',{style:'currency',currency:c||'MXN'}).format(n)}catch{return n+' '+c}};
+
+/* Imágenes: reducir para que quepan en el navegador y en el enlace */
+const shrink=(src,max,q)=>new Promise(ok=>{const im=new Image();
+  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};
+  im.onerror=()=>ok('');im.src=src});
+
+/* Enlace compartible: lista comprimida dentro del # de la URL */
+const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+const pack=async o=>{const r=new TextEncoder().encode(JSON.stringify(o));return window.CompressionStream?'z'+b64(await pipe(r,CompressionStream)):'r'+b64(r)};
+const unpack=async s=>{let u=unb(s.slice(1));if(s[0]=='z')u=await pipe(u,DecompressionStream);return JSON.parse(new TextDecoder().decode(u))};
+
+/* Leer datos del producto desde el enlace */
+const get=u=>fetch(u,{signal:AbortSignal.timeout?.(12000)});
+function ld(d){let p='',c='';const w=o=>{if(!o||typeof o!='object')return;if(Array.isArray(o))return o.forEach(w);
+  if(o.price||o.lowPrice){p=p||o.price||o.lowPrice;c=c||o.priceCurrency||''}Object.values(o).forEach(w)};
+  d.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{w(JSON.parse(s.textContent))}catch{}});return{p,c}}
+async function getMeta(url){
+  const o={n:'',img:'',p:null,c:'',s:host(url)};
+  try{const r=await get('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
+    if(r.ok){const d=new DOMParser().parseFromString(await r.text(),'text/html');
+      const m=n=>d.querySelector(`meta[property="${n}"],meta[name="${n}"],meta[itemprop="${n}"]`)?.content||'';
+      o.n=m('og:title')||m('twitter:title')||d.title||'';o.img=m('og:image')||m('twitter:image');o.s=m('og:site_name')||o.s;
+      let p=m('product:price:amount')||m('og:price:amount')||m('price'),c=m('product:price:currency')||m('og:price:currency')||m('priceCurrency');
+      if(!p){const L=ld(d);p=L.p;c=c||L.c}
+      o.p=num(p)||null;o.c=c}}catch{}
+  if(!o.n||!o.img){try{const x=(await(await get('https://api.microlink.io/?url='+encodeURIComponent(url))).json()).data||{};
+    o.n=o.n||x.title||'';o.img=o.img||x.image?.url||''}catch{}}
+  if(o.img)try{o.img=new URL(o.img,url).href}catch{}
+  return o}
+
+/* Pintar la lista */
+const card=i=>{const im=okImg(i.img),u=okUrl(i.url),L=((i.n||'').match(/[\p{L}\d]/u)||['•'])[0].toUpperCase();
+  return `<article class="it"><div class="ph"><div class="im">${im?`<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='<div class=np>${L}</div>'">`:`<div class="np">${esc(L)}</div>`}</div>
+  ${i.p>0?`<span class="tag">${esc(fmt(i.p,i.c))}</span>`:'<span class="tag x">Sin precio</span>'}</div>
+  ${i.s?`<div class="st">${esc(i.s)}</div>`:''}<h3>${esc(i.n)}</h3>${i.no?`<p class="nt">${esc(i.no)}</p>`:''}
+  <div class="ln">${u?`<a class="go" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver en la tienda</a>`:'<span></span>'}
+  ${view?'':`<span class="ac"><button data-a="e" data-id="${esc(i.id)}">Editar</button><button data-a="d" data-id="${esc(i.id)}">Quitar</button></span>`}</div></article>`};
+
+function render(){
+  document.body.classList.toggle('view',view);document.title=S.title||'Wishlist';
+  const t=$('#ttl');t.value=S.title;t.readOnly=view;
+  const n=S.items.length,tot={};S.items.forEach(i=>{if(i.p>0){const c=i.c||'MXN';tot[c]=(tot[c]||0)+i.p}});
+  const ts=Object.entries(tot).map(([c,v])=>fmt(v,c)).join(' + ');
+  $('#stats').innerHTML=n?`<b>${n}</b> artículo${n==1?'':'s'}${ts?`, <b>${esc(ts)}</b> en total`:''}`:'Todavía no hay nada.';
+  $('#grid').innerHTML=n?S.items.map(card).join(''):
+    `<div class="empty"><h2>${view?'Esta lista está vacía':'Tu lista está vacía'}</h2>${view?'':'<p>Pega el enlace de un producto o sube una foto de lo que quieres.</p><button class="btn" data-a="n">Agregar lo primero</button>'}</div>`}
+
+/* Formulario agregar / editar */
+const setCur=c=>{const s=$('#c');if(c&&![...s.options].some(o=>o.value==c))s.add(new Option(c,c));s.value=c||'MXN'};
+const preview=()=>{const ok=okImg(cur.img);$('#pv').hidden=!ok;$('#pvt').hidden=!!ok;if(ok)$('#pv').src=ok};
+function openForm(id){
+  cur=id?{...S.items.find(x=>x.id==id)}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),img:'',c:'MXN'};
+  $('#dt').textContent=id?'Editar artículo':'Agregar a la lista';
+  $('#u').value=cur.url||'';$('#n').value=cur.n||'';$('#p').value=cur.p||'';$('#no').value=cur.no||'';
+  setCur(cur.c);$('#iu').value=/^https?:/.test(cur.img)?cur.img:'';say('');preview();$('#dlg').showModal()}
+
+$('#add').onclick=()=>openForm();
+$('#x').onclick=()=>$('#dlg').close();
+$('#grid').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a=='n')openForm();else if(a=='e')openForm(id);
+  else if(confirm('¿Quitar este artículo de tu lista?')){S.items=S.items.filter(x=>x.id!=id);persist();render()}};
+$('#ttl').oninput=e=>{if(!view){S.title=e.target.value;persist()}};
+$('#ttl').onblur=()=>document.title=S.title||'Wishlist';
+$('#up').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const s=await shrink(URL.createObjectURL(f),900,.82);
+  if(s){cur.img=s;$('#iu').value='';preview()}else say('No pude leer esa imagen.');e.target.value=''};
+$('#iu').oninput=e=>{cur.img=e.target.value.trim();preview()};
+$('#u').onpaste=()=>setTimeout(()=>$('#fetch').click(),60);
+$('#u').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('#fetch').click()}};
+$('#fetch').onclick=async e=>{
+  const b=e.currentTarget,u=$('#u').value.trim();
+  if(!okUrl(u))return say('Pega un enlace completo que empiece con https://');
+  b.disabled=true;b.textContent='Buscando…';say('Leyendo la página del producto…');
+  const o=await getMeta(u);b.disabled=false;b.textContent='Autocompletar';
+  if(o.n)$('#n').value=o.n.slice(0,120);
+  if(o.p)$('#p').value=o.p;
+  if(o.c)setCur(o.c);
+  if(o.img){cur.img=o.img;$('#iu').value=o.img;preview()}
+  cur.s=o.s;
+  say(o.p?'Listo. Revisa los datos y guarda.':(o.n||o.img)?'Encontré nombre e imagen, pero no el precio: escríbelo tú.':'Esa tienda no deja leer sus datos. Llénalos a mano o sube una captura.')};
+$('#f').onsubmit=e=>{e.preventDefault();
+  const u=$('#u').value.trim();
+  Object.assign(cur,{n:$('#n').value.trim(),p:num($('#p').value)||null,c:$('#c').value,no:$('#no').value.trim(),url:u,s:u?(cur.s||host(u)):''});
+  const k=S.items.findIndex(x=>x.id==cur.id);k>-1?S.items[k]=cur:S.items.unshift(cur);
+  persist();render();$('#dlg').close();toast('Guardado')};
+
+/* Compartir */
+async function share(){
+  if(!S.items.length)return toast('Agrega algo antes de compartir');
+  const items=await Promise.all(S.items.map(async({id,...i})=>({...i,img:(i.img||'').startsWith('data:')?await shrink(i.img,320,.55):i.img})));
+  const link=location.href.split('#')[0]+'#l='+await pack({t:S.title,i:items});
+  $('#lk').value=link;$('#wa').href='https://wa.me/?text='+encodeURIComponent(S.title+'\n'+link);
+  $('#ns').hidden=!navigator.share;
+  $('#sm').textContent=link.length>20000?'El enlace es largo por las fotos que subiste. Si alguna app lo corta, usa «Guardar PDF».':'';
+  $('#sd').showModal()}
+$('#sh').onclick=share;
+$('#lk').onclick=e=>e.target.select();
+$('#cp').onclick=async()=>{const l=$('#lk');try{await navigator.clipboard.writeText(l.value)}catch{l.select();document.execCommand('copy')}$('#sm').textContent='Enlace copiado.'};
+$('#ns').onclick=()=>navigator.share({title:S.title,text:'Mira mi wishlist',url:$('#lk').value}).catch(()=>{});
+$('#pdf').onclick=()=>{$('#sd').close();setTimeout(()=>window.print(),250)};
+$('#cl').onclick=()=>$('#sd').close();
+
+/* Inicio: lista propia o lista compartida (solo lectura) */
+async function init(){
+  const h=location.hash,mine=()=>S=load()||{title:'Mi wishlist',items:[]};
+  view=false;
+  if(h.startsWith('#l=')){
+    try{const d=await unpack(h.slice(3));S={title:d.t||'Wishlist',items:(d.i||[]).map((x,k)=>({...x,id:k,p:+x.p||null}))};view=true}
+    catch{mine();toast('Ese enlace no es válido')}
+  }else mine();
+  render()}
+$('#mine').href=location.href.split('#')[0];
+addEventListener('hashchange',init);
+init();
+</script>
+</body>
+</html>
