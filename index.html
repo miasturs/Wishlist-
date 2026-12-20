@@ -106,7 +106,7 @@ body{background:#fff}.own,.ac,.go,#toast{display:none!important}
 
 <dialog id="sd">
   <h2>Compartir wishlist</h2>
-  <p class="mute">Quien tenga este enlace verá tu lista en solo lectura. Se guarda una copia en jsonblob.com, un servicio gratuito. Si cambias algo después, vuelve a compartir para actualizarla.</p>
+  <p class="mute">Quien tenga este enlace verá tu lista en solo lectura. Primero intenta guardar en tu Cloudflare Worker (si está configurado), luego en jsonblob.com y, si ambos fallan, genera un enlace compacto sin servidor. Si cambias algo después, vuelve a compartir para actualizarla.</p>
   <input id="lk" readonly aria-label="Enlace para compartir">
   <div class="acts"><button class="btn" id="cp">Copiar enlace</button><a class="btn sec" id="wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn sec" id="ns">Compartir…</button><button class="btn sec" id="pdf">Guardar PDF</button></div>
   <small id="sm"></small>
@@ -116,6 +116,9 @@ body{background:#fff}.own,.ac,.go,#toast{display:none!important}
 
 <script>
 const $=s=>document.querySelector(s),KEY='wishlist.v1';
+/* Pega aquí la URL de tu Cloudflare Worker cuando lo despliegues, ej.:
+   'https://wishlist-api.tu-usuario.workers.dev' */
+const SHORTENER_URL='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 const okImg=u=>/^(https?:\/\/|data:image\/)/i.test(u||'')?u:'';
@@ -149,14 +152,64 @@ const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().
 const pack=async o=>{const r=new TextEncoder().encode(JSON.stringify(o));return window.CompressionStream?'z'+b64(await pipe(r,CompressionStream)):'r'+b64(r)};
 const unpack=async s=>{let u=unb(s.slice(1));if(s[0]=='z')u=await pipe(u,DecompressionStream);return JSON.parse(new TextDecoder().decode(u))};
 
-/* Enlace corto: la lista se guarda en jsonblob.com y el enlace lleva solo su código */
+/* Formato compacto: cada artículo es [nombre, precio, moneda, nota, url, imagen, tienda] */
+const slim=u=>{try{const x=new URL(u),a=/(^|\.)amazon\./i.test(x.hostname)&&x.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+  if(a)return x.origin+'/dp/'+a[1];
+  [...x.searchParams.keys()].forEach(k=>{if(/^(utm_|pd_rd_|pf_rd_|ref_)|^(fbclid|gclid|igshid|mc_cid|mc_eid|_encoding|linkcode)$/i.test(k))x.searchParams.delete(k)});
+  if(/mercadoli[bv]re\./i.test(x.hostname))x.hash='';
+  return x.href.length<u.length?x.href:u}catch{return u}};
+const toRow=(i,lite)=>{const u=i.url||'',d=(i.img||'').startsWith('data:'),
+  r=[i.n||'',i.p||0,i.c&&i.c!='MXN'?i.c:'',i.no||'',lite?slim(u):u,d&&lite?'':i.img||'',i.s&&i.s!=host(u)?i.s:''];
+  while(r.length&&(r[r.length-1]===''||r[r.length-1]===0))r.pop();return r};
+const norm=d=>({title:d.t||'Wishlist',items:(d.i||[]).map((x,k)=>{
+  if(!Array.isArray(x))return{...x,id:k,p:+x.p||null};
+  const[n,p,c,no,url,img,s]=x;
+  return{id:k,n:n||'',p:+p||null,c:c||'MXN',no:no||'',url:url||'',img:img||'',s:s||host(url||'')}})});
+
+/* Acortadores: 1) Cloudflare Worker (#w=), 2) jsonblob.com (#s=), 3) fallback #l= */
 const API='https://jsonblob.com/api/jsonBlob';
 const getBlob=async id=>{if(!/^[\w-]{6,64}$/.test(id))throw 0;const r=await fetch(API+'/'+id,{headers:{Accept:'application/json'}});if(!r.ok)throw 0;return r.json()};
+let lastWhy='';
 async function putBlob(d){try{
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d),signal:AbortSignal.timeout?.(15000)});
+  if(!r.ok){lastWhy='jsonblob respondió '+r.status;return''}
   const id=(r.headers.get('Location')||r.headers.get('X-jsonblob')||'').split('/').pop();
-  if(!r.ok||!id)return'';
-  const v=await getBlob(id);return v.t===d.t?id:''}catch{return''}}
+  if(!id){lastWhy='jsonblob no devolvió código';return''}
+  const v=await getBlob(id);
+  if(!v||!Array.isArray(v.i)||v.i.length!==d.i.length){lastWhy='no pude verificar la copia en jsonblob';return''}
+  return id}catch{lastWhy=navigator.onLine===false?'sin conexión':'no pude conectar con jsonblob';return''}}
+
+async function saveShort(payload){
+  if(SHORTENER_URL){
+    try{
+      const r=await fetch(SHORTENER_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body:JSON.stringify(payload),
+        signal:AbortSignal.timeout?.(12000)
+      });
+      if(r.ok){
+        const j=await r.json();
+        if(j&&j.id)return{provider:'w',id:String(j.id)};
+      }
+      lastWhy='worker respondió '+r.status;
+    }catch{
+      lastWhy=navigator.onLine===false?'sin conexión':'no pude conectar con el worker';
+    }
+  }
+  const sid=await putBlob(payload);
+  return sid?{provider:'s',id:sid}:null;
+}
+
+async function loadShort(provider,id){
+  if(provider==='w'){
+    if(!SHORTENER_URL)throw new Error('Falta SHORTENER_URL');
+    const r=await fetch(`${SHORTENER_URL.replace(/\/$/,'')}?id=${encodeURIComponent(id)}`,{headers:{Accept:'application/json'}});
+    if(!r.ok)throw 0;
+    return r.json();
+  }
+  return getBlob(id);
+}
 
 /* Leer datos del producto desde el enlace */
 const get=u=>fetch(u,{signal:AbortSignal.timeout?.(12000)});
@@ -252,12 +305,23 @@ $('#f').onsubmit=e=>{e.preventDefault();
 async function share(){
   if(!S.items.length)return toast('Agrega algo antes de compartir');
   toast('Creando enlace corto…');
-  const items=await Promise.all(S.items.map(async({id,...i})=>({...i,img:(i.img||'').startsWith('data:')?await shrink(i.img,320,.55):i.img})));
-  const data={t:S.title,i:items},base=location.href.split('#')[0],sid=await putBlob(data);
-  const link=sid?base+'#s='+sid:base+'#l='+await pack(data);
+  lastWhy='';
+  const base=location.href.split('#')[0],isData=i=>(i.img||'').startsWith('data:'),
+    full=await Promise.all(S.items.map(async i=>isData(i)?{...i,img:await shrink(i.img,240,.5)}:i)),
+    saved=await saveShort({t:S.title,i:full.map(i=>toRow(i))});
+  let link,msg;
+  if(saved){
+    link=`${base}#${saved.provider}=${saved.id}`;
+    msg=saved.provider==='w'?'Enlace corto listo (Cloudflare Worker).':'Enlace corto listo (jsonblob.com).';
+  }else{
+    const lost=S.items.filter(isData).length;
+    link=base+'#l='+await pack({t:S.title,i:S.items.map(i=>toRow(i,true))});
+    msg=`No pude crear el enlace corto (${lastWhy||'sin respuesta'}), así que este es un enlace compacto que no depende de ningún servicio.`+
+      (lost?` Las fotos que subiste (${lost}) no caben en él; las imágenes de tienda sí.`:'');
+  }
   $('#lk').value=link;$('#wa').href='https://wa.me/?text='+encodeURIComponent(S.title+'\n'+link);
   $('#ns').hidden=!navigator.share;
-  $('#sm').textContent=sid?'Enlace corto listo.':'No pude crear el enlace corto (sin conexión o servicio caído), así que este es el enlace largo. Inténtalo de nuevo más tarde.';
+  $('#sm').textContent=msg;
   $('#sd').showModal()}
 $('#sh').onclick=share;
 $('#lk').onclick=e=>e.target.select();
@@ -270,9 +334,13 @@ $('#cl').onclick=()=>$('#sd').close();
 async function init(){
   const h=location.hash,mine=()=>S=load()||{title:'Mi wishlist',items:[]};
   view=false;
-  if(/^#[ls]=/.test(h)){
-    try{if(h[1]=='s')$('#stats').textContent='Cargando wishlist…';const d=h[1]=='s'?await getBlob(h.slice(3)):await unpack(h.slice(3));S={title:d.t||'Wishlist',items:(d.i||[]).map((x,k)=>({...x,id:k,p:+x.p||null}))};view=true}
-    catch{mine();toast('No se pudo abrir esa wishlist')}
+  if(/^#[wsl]=/.test(h)){
+    try{
+      const mode=h[1],val=h.slice(3);
+      if(mode==='w'||mode==='s')$('#stats').textContent='Cargando wishlist…';
+      const d=(mode==='w'||mode==='s')?await loadShort(mode,val):await unpack(val);
+      S=norm(d);view=true;
+    }catch{mine();toast('No se pudo abrir esa wishlist')}
   }else mine();
   render()}
 $('#mine').href=location.href.split('#')[0];
