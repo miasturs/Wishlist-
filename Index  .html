@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6757e8">
+<meta name="description" content="Organiza tus deseos, guarda tus ideas y comparte tu wishlist.">
+<title>Mi Wishlist</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%236757e8'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f5fb;--surface:#fff;--surface-2:#f0effb;--ink:#24243b;--muted:#77778f;
+  --line:#e8e7f2;--accent:#6757e8;--accent-2:#8377f1;--accent-soft:#eeecff;
+  --green:#208b68;--green-soft:#e5f6ef;--orange:#b87925;--orange-soft:#fff3df;
+  --red:#cf5c68;--shadow:0 16px 45px rgba(42,37,91,.08);--shadow-sm:0 6px 20px rgba(42,37,91,.06);
+  --radius:22px;--font:'DM Sans',system-ui,sans-serif;--display:'Manrope','DM Sans',sans-serif;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;--bg:#151521;--surface:#202031;--surface-2:#2a2940;--ink:#f2f1ff;--muted:#aaa8c2;
+  --line:#36354d;--accent:#a69cff;--accent-2:#b8b0ff;--accent-soft:#373252;
+  --green:#76d5b1;--green-soft:#203d36;--orange:#edbd72;--orange-soft:#463722;
+  --red:#ff8994;--shadow:0 16px 45px rgba(0,0,0,.22);--shadow-sm:0 6px 20px rgba(0,0,0,.18);
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);transition:background .25s,color .25s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{width:min(1180px,100%);margin:auto;padding:28px 30px 100px}
+/* Encabezado */
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--muted);font-weight:800;letter-spacing:.12em;font-size:11px;text-transform:uppercase}
+.brand-mark{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--accent);color:white;font-size:22px;box-shadow:0 7px 18px color-mix(in srgb,var(--accent) 27%,transparent)}
+.top-actions{display:flex;align-items:center;gap:9px}
+.icon-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);display:grid;place-items:center;font-size:18px;transition:.2s}
+.icon-btn:hover{color:var(--accent);border-color:var(--accent-2);transform:translateY(-2px)}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.hero-copy{min-width:0;flex:1}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+#ttl{display:block;width:min(100%,690px);height:auto;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink);font:800 clamp(34px,6vw,57px)/1.08 var(--display);letter-spacing:-.055em;outline:none}
+#ttl:not([readonly]){border-bottom:2px solid transparent}
+#ttl:not([readonly]):hover,#ttl:not([readonly]):focus{border-bottom-color:var(--accent-2)}
+.hero-sub{color:var(--muted);margin-top:10px;font-size:15px}
+.hero-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px;color:var(--muted);font-size:13px}
+.hero-meta b{color:var(--ink)}
+.meta-dot{width:4px;height:4px;border-radius:50%;background:var(--muted);opacity:.55}
+.hero-actions{display:flex;gap:10px;flex:none}
+.btn{min-height:45px;padding:0 18px;border:1px solid transparent;border-radius:14px;background:var(--accent);color:white;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s;box-shadow:0 7px 18px color-mix(in srgb,var(--accent) 18%,transparent)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 23px color-mix(in srgb,var(--accent) 25%,transparent)}
+.btn.secondary{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:none}
+.btn.secondary:hover{border-color:var(--accent-2);color:var(--accent)}
+.btn.soft{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.btn.text{background:transparent;color:var(--muted);box-shadow:none;padding:0 12px}
+.btn.small{min-height:36px;padding:0 12px;border-radius:11px;font-size:13px}
+/* Panel de resumen */
+.overview{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:13px;margin-bottom:30px}
+.metric{min-height:112px;border:1px solid var(--line);border-radius:19px;background:var(--surface);padding:17px 19px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.metric.primary{background:linear-gradient(130deg,var(--accent),#8a7cf3);border:0;color:#fff}
+.metric-label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--muted)}
+.metric.primary .metric-label{color:#eceaff}
+.metric-value{font:800 clamp(21px,3vw,29px)/1.15 var(--display);margin-top:9px;letter-spacing:-.04em;overflow-wrap:anywhere}
+.metric-sub{font-size:11px;opacity:.76;margin-top:4px}
+.metric-icon{position:absolute;right:17px;top:16px;font-size:20px;opacity:.58}
+.progress-track{height:6px;border-radius:10px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:white;border-radius:10px;transition:width .5s ease}
+/* Búsqueda y filtros */
+.tools-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:25px;box-shadow:var(--shadow-sm)}
+.tools-top{display:flex;gap:10px;align-items:center}
+.search-wrap{position:relative;flex:1;min-width:0}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:17px;pointer-events:none}
+#search{width:100%;height:45px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);padding:0 14px 0 42px;outline:none;transition:border .2s,box-shadow .2s}
+#search:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px var(--accent-soft)}
+#search::placeholder,input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+.filter-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:13px}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.filter-tab{border:0;background:transparent;color:var(--muted);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:800;transition:.2s}
+.filter-tab:hover{background:var(--surface-2);color:var(--ink)}
+.filter-tab.active{background:var(--accent-soft);color:var(--accent)}
+.filter-selects{display:flex;gap:8px;align-items:center}
+.filter-selects select{height:37px;max-width:175px;padding:0 30px 0 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:700}
+/* Lista */
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.section-heading h2{font:800 21px var(--display);letter-spacing:-.04em}
+#resultCount{font-size:12px;color:var(--muted);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
+.item-card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .24s,box-shadow .24s,border-color .24s}
+.item-card.new-card{animation:cardIn .42s cubic-bezier(.2,.8,.2,1) both}
+.item-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 34%,var(--line))}
+.item-card.removing{animation:cardOut .22s ease forwards;pointer-events:none}
+@keyframes cardIn{from{opacity:0;transform:translateY(17px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cardOut{to{opacity:0;transform:translateY(8px) scale(.96)}}
+.item-image{position:relative;aspect-ratio:1.18/1;background:var(--surface-2);overflow:hidden}
+.item-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
+.item-card:hover .item-image img{transform:scale(1.045)}
+.image-placeholder{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--accent-2) 28%,var(--surface-2)),var(--surface-2) 65%);color:var(--accent);font:800 58px var(--display)}
+.price-pill{position:absolute;left:11px;bottom:11px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.94);color:#302d50;backdrop-filter:blur(8px);font-size:12px;font-weight:800;box-shadow:0 4px 12px rgba(20,18,50,.12)}
+.status-pill{position:absolute;right:10px;top:10px;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.94);color:#5d52ce;font-size:10px;font-weight:800;box-shadow:0 3px 10px rgba(20,18,50,.08)}
+.status-pill.bought{background:#e5f6ef;color:#167354}
+.card-content{padding:13px 14px 14px}
+.card-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.category-label{display:inline-flex;align-items:center;gap:5px;min-width:0;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.055em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.priority{flex:none;font-size:10px;font-weight:800;padding:3px 7px;border-radius:7px;background:var(--surface-2);color:var(--muted)}
+.priority.alta{background:var(--orange-soft);color:var(--orange)}
+.priority.baja{background:var(--green-soft);color:var(--green)}
+.item-card h3{font:800 15px/1.35 var(--display);letter-spacing:-.025em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:40px}
+.store{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:12px;color:var(--muted);margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:18px}
+.card-actions{display:flex;align-items:center;gap:7px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.card-actions .mark{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:9px;min-height:34px;padding:0 7px;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.2s}
+.card-actions .mark:hover{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.card-actions .mark.done{background:var(--green-soft);border-color:transparent;color:var(--green)}
+.card-icon{width:34px;height:34px;flex:none;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);display:grid;place-items:center;font-size:14px;transition:.2s}
+.card-icon:hover{color:var(--accent);border-color:var(--accent-2)}
+.card-icon.delete:hover{color:var(--red);border-color:var(--red)}
+.card-link{display:inline-flex;color:var(--accent);font-size:11px;font-weight:800;text-decoration:none;margin-top:8px}
+.card-link:hover{text-decoration:underline}
+.empty{grid-column:1/-1;text-align:center;padding:54px 20px;border:1px dashed var(--line);border-radius:20px;background:var(--surface)}
+.empty-art{width:65px;height:65px;margin:0 auto 13px;border-radius:22px;background:var(--accent-soft);display:grid;place-items:center;font-size:29px}
+.empty h2{font:800 21px var(--display);letter-spacing:-.04em}
+.empty p{max-width:370px;margin:7px auto 0;color:var(--muted);font-size:13px}
+.empty .btn{margin-top:17px}
+/* Detalle de deseo en modo solo lectura */
+.view .item-image{cursor:zoom-in}
+#detailDlg{width:min(680px,calc(100% - 28px))}
+.detail-image{width:100%;max-height: min(55vh,480px);object-fit:contain;background:var(--surface-2);display:block;border-radius:14px;margin:14px 0}
+.detail-title{font:800 24px/1.25 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
+.detail-description{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:14px;line-height:1.7;margin-top:8px}
+.detail-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.detail-meta span{background:var(--surface-2);color:var(--muted);padding:6px 10px;border-radius:9px;font-size:11px;font-weight:800}
+.detail-link{display:inline-flex;margin-top:15px}
+.detail-close{position:absolute;right:17px;top:16px}
+/* Modal */
+dialog{border:1px solid var(--line);border-radius:23px;padding:0;width:min(590px,calc(100% - 28px));max-height:min(92vh,850px);background:var(--surface);color:var(--ink);box-shadow:0 30px 100px rgba(15,13,45,.25);overflow:auto}
+dialog::backdrop{background:rgba(19,17,43,.58);backdrop-filter:blur(4px)}
+.dialog-head{padding:23px 25px 17px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}
+.dialog-head h2{font:800 23px var(--display);letter-spacing:-.04em}
+.dialog-head p{color:var(--muted);font-size:12px;margin-top:4px}
+.dialog-body{padding:4px 25px 23px}
+.form-section{padding-top:15px}
+.form-section+.form-section{margin-top:5px;border-top:1px solid var(--line)}
+.form-section-title{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:800;margin-bottom:4px}
+label{display:block;font-size:12px;font-weight:800;margin:12px 0 6px;color:var(--ink)}
+label small{font-size:11px;font-weight:500;color:var(--muted)}
+.form-control{width:100%;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);outline:none;transition:border .2s,box-shadow .2s}
+textarea.form-control{height:auto;min-height:76px;padding:10px 12px;resize:vertical}
+.form-control:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px var(--accent-soft)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:end}
+.url-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+#msg,#sm{display:block;min-height:17px;margin-top:6px;color:var(--muted);font-size:11px}
+.image-picker{display:flex;gap:13px;align-items:center;margin-top:12px;padding:11px;border:1px dashed var(--line);border-radius:13px;background:var(--bg)}
+.thumb{width:70px;height:70px;flex:none;border-radius:10px;overflow:hidden;background:var(--surface-2);display:grid;place-items:center;font-size:23px}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.image-picker-info{flex:1;min-width:0}
+.image-picker-info p{color:var(--muted);font-size:11px;margin-bottom:7px}
+.image-picker-info .form-control{height:37px;font-size:12px}
+.checkline{display:flex;align-items:center;gap:9px;margin-top:13px;color:var(--muted);font-size:12px;font-weight:700}
+.checkline input{accent-color:var(--accent);width:17px;height:17px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:19px;margin-top:16px;border-top:1px solid var(--line)}
+.mute{color:var(--muted);font-size:13px;margin:7px 0 14px}
+.share-link{font-size:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:22px;font-size:12px;color:var(--muted)}
+.vonly{display:none}.view .vonly{display:flex}.view .own{display:none!important}
+.view .hero{margin-bottom:24px}
+.mobile-add{display:none}
+#toast{position:fixed;left:50%;bottom:25px;z-index:20;transform:translate(-50%,15px);background:#25243b;color:white;padding:11px 17px;border-radius:12px;font-size:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 30px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* Pantallas medianas */
+@media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding-inline:22px}}
+@media(max-width:680px){
+  .wrap{padding:18px 16px calc(100px + env(safe-area-inset-bottom))}
+  .topline{margin-bottom:23px}.brand{font-size:10px}.brand-mark{width:35px;height:35px}
+  .hero{display:block;margin-bottom:20px}.hero-actions{margin-top:16px}.hero-actions .btn{flex:1}
+  #ttl{font-size:clamp(33px,9vw,47px)}.hero-sub{font-size:13px}.hero-meta{font-size:11px;margin-top:11px}
+  .overview{grid-template-columns:1.15fr 1fr;gap:9px;margin-bottom:20px}
+  .metric{padding:13px 14px;min-height:96px;border-radius:16px}.metric.primary{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between}
+  .metric-value{font-size:24px}.metric-label{font-size:10px}.metric-icon{right:12px;top:12px;font-size:16px}
+  .tools-panel{padding:11px;border-radius:16px;margin-bottom:20px}
+  .tools-top{display:block}.filter-row{display:block;margin-top:10px}.filter-tabs{overflow:auto;flex-wrap:nowrap;padding-bottom:3px;scrollbar-width:none}.filter-tabs::-webkit-scrollbar{display:none}
+  .filter-tab{white-space:nowrap;padding:8px 12px;font-size:12px}
+  .filter-selects{margin-top:9px;display:grid;grid-template-columns:1fr 1fr}.filter-selects select{max-width:none;width:100%;height:39px}
+  .section-heading h2{font-size:19px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .item-card{border-radius:15px}.item-image{aspect-ratio:1/1}.card-content{padding:10px}.item-card h3{font-size:13px;min-height:36px}.category-label{font-size:9px}.priority{font-size:9px;padding:3px 5px}.price-pill{font-size:10px;left:8px;bottom:8px;padding:5px 7px}.status-pill{font-size:9px;right:7px;top:7px;padding:4px 6px}
+  .store{font-size:10px}.note{font-size:10px;min-height:15px}.card-actions{gap:5px;margin-top:9px;padding-top:8px}.card-actions .mark{font-size:10px;min-height:32px}.card-icon{width:31px;height:32px}
+  .mobile-add{position:fixed;display:flex;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;box-shadow:0 12px 35px color-mix(in srgb,var(--accent) 35%,transparent)}
+  .mobile-add .btn{width:100%;min-height:51px;border-radius:16px;font-size:14px}
+  dialog{width:100%;max-width:none;max-height:94vh;margin:auto auto 0;border-radius:23px 23px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+  .dialog-head{padding:19px 19px 14px}.dialog-body{padding:4px 19px 19px}.dialog-head h2{font-size:21px}
+  .banner{font-size:11px;align-items:flex-start}.banner .btn{min-height:35px;padding:0 10px;font-size:11px;white-space:nowrap}
+  #toast{bottom:calc(79px + env(safe-area-inset-bottom))}
+}
+@media(max-width:370px){.wrap{padding-inline:12px}.grid{gap:9px}.card-content{padding:8px}.item-card h3{font-size:12px}.card-actions .mark{font-size:9px}.card-icon{width:28px}.filter-tab{padding-inline:9px}.metric-value{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media print{
+  body{background:#fff;color:#111}.wrap{width:100%;padding:10px}.topline,.hero-actions,.tools-panel,.mobile-add,.banner,.own,.card-actions,.card-link,#toast{display:none!important}
+  .overview{display:none}.hero{margin-bottom:15px}#ttl{font-size:28px;color:#111}.grid{grid-template-columns:repeat(3,1fr);gap:12px}.item-card{break-inside:avoid;box-shadow:none;border:1px solid #ddd}.item-image{aspect-ratio:1.2/1}.item-card h3{color:#111}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <div class="brand"><span class="brand-mark">✦</span><span>Tu espacio de deseos</span></div>
+    <div class="top-actions own">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">☾</button>
+    </div>
+  </div>
+
+  <div class="banner vonly"><span>👀 Estás viendo una wishlist compartida. Puedes explorarla, pero no editarla.</span><a class="btn secondary" id="mine" href="#">Crear la mía</a></div>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <input id="ttl" maxlength="60" aria-label="Título de la lista" value="Mi Wishlist">
+      <p class="hero-sub">Guarda eso que te encanta. Organízalo a tu manera y tenlo siempre a la vista.</p>
+      <div class="hero-meta"><span id="stats">Todavía no hay deseos.</span><span class="meta-dot"></span><span>Se guarda automáticamente</span></div>
+    </div>
+    <div class="hero-actions own">
+      <button class="btn secondary" id="sh" type="button">↗ <span>Compartir</span></button>
+      <button class="btn" id="add" type="button">＋ <span>Agregar deseo</span></button>
+    </div>
+  </header>
+
+  <section class="overview" aria-label="Resumen de la lista">
+    <article class="metric primary">
+      <div><div class="metric-label">✦ Progreso de tu wishlist</div><div class="metric-value" id="progressText">0%</div><div class="metric-sub" id="progressSub">Aún no has marcado deseos como comprados</div></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </article>
+    <article class="metric"><span class="metric-icon">♡</span><div class="metric-label">Por conseguir</div><div class="metric-value" id="pendingValue">0</div><div class="metric-sub">Deseos pendientes</div></article>
+    <article class="metric"><span class="metric-icon">✓</span><div class="metric-label">Ya conseguidos</div><div class="metric-value" id="boughtValue">0</div><div class="metric-sub">Marcados como comprados</div></article>
+  </section>
+
+  <section class="tools-panel" aria-label="Buscar y organizar deseos">
+    <div class="tools-top">
+      <div class="search-wrap"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Buscar por nombre, tienda o nota…" autocomplete="off" aria-label="Buscar deseos"></div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-tabs" role="group" aria-label="Filtrar por estado">
+        <button class="filter-tab active" type="button" data-filter="all">Todos</button>
+        <button class="filter-tab" type="button" data-filter="pending">Por conseguir</button>
+        <button class="filter-tab" type="button" data-filter="bought">Comprados</button>
+      </div>
+      <div class="filter-selects">
+        <select id="categoryFilter" aria-label="Filtrar por categoría"><option value="all">Todas las categorías</option></select>
+        <select id="sortBy" aria-label="Ordenar deseos">
+          <option value="recent">Más recientes</option><option value="priority">Prioridad</option><option value="name">Nombre A–Z</option><option value="low">Precio: menor</option><option value="high">Precio: mayor</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-heading"><h2 id="gridTitle">Todos tus deseos</h2><span id="resultCount">0 artículos</span></div>
+  <main class="grid" id="grid" aria-live="polite"></main>
+</div>
+
+<div class="mobile-add own"><button class="btn" id="mobileAdd" type="button">＋ Agregar un deseo</button></div>
+
+<dialog id="dlg">
+  <div class="dialog-head"><h2 id="dt">Agregar a tu wishlist</h2><p>Completa lo que sepas; siempre podrás editarlo después.</p></div>
+  <form id="f" class="dialog-body">
+    <section class="form-section">
+      <p class="form-section-title">01 · Producto</p>
+      <label for="u">Enlace del producto <small>(opcional)</small></label>
+      <div class="url-row"><input class="form-control" id="u" type="url" placeholder="https://tienda.com/producto"><button type="button" class="btn secondary small" id="fetch">Autocompletar</button></div>
+      <small id="msg" role="status"></small>
+      <div class="image-picker">
+        <div class="thumb"><img id="pv" alt="Vista previa" referrerpolicy="no-referrer" hidden><span id="pvt">📷</span></div>
+        <div class="image-picker-info"><p>Agrega una imagen para identificarlo fácilmente.</p><button type="button" class="btn soft small" id="up">↑ Subir imagen</button><input class="form-control" id="iu" placeholder="O pega la URL de una imagen" aria-label="URL de imagen" style="margin-top:7px"></div>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+      <label for="n">Nombre del deseo *</label><input class="form-control" id="n" required maxlength="120" placeholder="¿Qué te gustaría tener?">
+      <div class="form-row">
+        <div><label for="p">Precio aproximado</label><input class="form-control" id="p" inputmode="decimal" placeholder="0.00"></div>
+        <div><label for="c">Moneda</label><select class="form-control" id="c"><option>MXN</option><option>USD</option><option>EUR</option></select></div>
+      </div>
+    </section>
+    <section class="form-section">
+      <p class="form-section-title">02 · Organización</p>
+      <div class="form-row">
+        <div><label for="cat">Categoría</label><select class="form-control" id="cat"><option>Tecnología</option><option>Ropa</option><option>Hogar</option><option>Accesorios</option><option>Gaming</option><option>Libros</option><option>Salud y belleza</option><option>Experiencias</option><option>Otros</option></select></div>
+        <div><label for="prio">Prioridad</label><select class="form-control" id="prio"><option value="media">Media</option><option value="alta">Alta</option><option value="baja">Baja</option></select></div>
+      </div>
+      <label for="no">Nota personal <small>(talla, color, modelo, etc.)</small></label><textarea class="form-control" id="no" maxlength="240" placeholder="Agrega algún detalle que quieras recordar…"></textarea>
+      <label class="checkline"><input type="checkbox" id="bought"> Ya conseguí este artículo</label>
+    </section>
+    <div class="dialog-actions"><button type="button" class="btn text" id="x">Cancelar</button><button class="btn" type="submit">Guardar deseo</button></div>
+  </form>
+</dialog>
+
+<dialog id="sd">
+  <div class="dialog-head"><h2>Comparte tu wishlist</h2><p>Envía tu lista para que otras personas puedan verla.</p></div>
+  <div class="dialog-body">
+    <p class="mute">Quien tenga el enlace podrá ver tus deseos en modo lectura. Si la lista cambia, genera un enlace nuevo para compartir la versión actualizada.</p>
+    <input class="form-control share-link" id="lk" readonly aria-label="Enlace para compartir">
+    <div class="acts"><button class="btn" id="cp" type="button">Copiar enlace</button><a class="btn secondary" id="wa" target="_blank" rel="noopener">WhatsApp</a><button class="btn secondary" id="ns" type="button">Compartir…</button><button class="btn secondary" id="pdf" type="button">Guardar PDF</button></div>
+    <small id="sm" role="status"></small>
+    <div class="form-section" style="margin-top:15px">
+      <p class="form-section-title">Copia de seguridad</p>
+      <p class="mute">Guarda o recupera todos tus deseos, incluyendo categorías, prioridades y estados.</p>
+      <div class="acts"><button class="btn soft small" id="exportBtn" type="button">↓ Exportar respaldo</button><button class="btn secondary small" id="importBtn" type="button">↑ Importar respaldo</button><input type="file" id="backupFile" accept="application/json,.json" hidden></div>
+    </div>
+    <div class="dialog-actions"><button class="btn text" id="cl" type="button">Cerrar</button></div>
+  </div>
+</dialog>
+<dialog id="detailDlg" aria-labelledby="detailTitle">
+  <div class="dialog-head" style="position:relative">
+    <h2>Detalle del deseo</h2>
+    <button class="icon-btn detail-close" id="detailClose" type="button" aria-label="Cerrar">×</button>
+  </div>
+  <div class="dialog-body" id="detailBody"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),KEY='wishlist.v1',THEME_KEY='wishlist.theme';
+const CATEGORIES=['Tecnología','Ropa','Hogar','Accesorios','Gaming','Libros','Salud y belleza','Experiencias','Otros'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+const okImg=u=>/^(https?:\/\/|data:image\/(?:jpeg|png|gif|webp);base64,)/i.test(u||'')?u:'';
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}};
+let S={title:'Mi Wishlist',items:[]},view=false,cur=null,toastTimer=null,newItemId=null,activeFilter='all',searchTerm='',sortMode='recent',categoryMode='all',deletingIds=new Set();
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)};
+const say=t=>$('#msg').textContent=t;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||null}catch{return null}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{toast('No hay espacio suficiente. Prueba con imágenes más pequeñas.');return false}};
+function num(v){let s=String(v||'').replace(/[^\d.,]/g,'');if(!s)return NaN;const a=s.lastIndexOf('.'),b=s.lastIndexOf(',');if(a>-1&&b>-1){const d=Math.max(a,b);s=s.slice(0,d).replace(/[.,]/g,'')+'.'+s.slice(d+1)}else if(b>-1)s=/,\d{1,2}$/.test(s)?s.replace(',','.'):s.replace(/,/g,'');else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');return parseFloat(s)}
+const fmt=(n,c)=>{try{return new Intl.NumberFormat('es-MX',{style:'currency',currency:c||'MXN',maximumFractionDigits:2}).format(n)}catch{return n+' '+c}};
+const normalizeItem=(x,k=0)=>({id:String(x.id??k),n:String(x.n||''),p:Number(x.p)||null,c:x.c||'MXN',no:String(x.no||''),url:okUrl(x.url||''),img:okImg(x.img||''),s:String(x.s||host(x.url||'')),category:CATEGORIES.includes(x.category)?x.category:'Otros',priority:['alta','media','baja'].includes(x.priority)?x.priority:'media',bought:!!x.bought,createdAt:x.createdAt||new Date().toISOString()});
+const normalizeList=d=>({title:String(d?.t||d?.title||'Wishlist').slice(0,60),items:(d?.i||d?.items||[]).map((x,k)=>{if(Array.isArray(x)){const[n,p,c,no,url,img,s,category,priority,bought,createdAt]=x;return normalizeItem({id:k,n,p,c,no,url,img,s,category,priority,bought,createdAt},k)}return normalizeItem(x,k)})});
+
+/* Compresión y compatibilidad con los enlaces compartidos anteriores. */
+const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+const pack=async o=>{const r=new TextEncoder().encode(JSON.stringify(o));return window.CompressionStream?'z'+b64(await pipe(r,CompressionStream)):'r'+b64(r)};
+const unpack=async s=>{let u=unb(s.slice(1));if(s[0]==='z')u=await pipe(u,DecompressionStream);return JSON.parse(new TextDecoder().decode(u))};
+const slim=u=>{try{const x=new URL(u),a=/(^|\.)amazon\./i.test(x.hostname)&&x.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);if(a)return x.origin+'/dp/'+a[1];[...x.searchParams.keys()].forEach(k=>{if(/^(utm_|pd_rd_|pf_rd_|ref_)|^(fbclid|gclid|igshid|mc_cid|mc_eid|_encoding|linkcode)$/i.test(k))x.searchParams.delete(k)});if(/mercadoli[bv]re\./i.test(x.hostname))x.hash='';return x.href.length<u.length?x.href:u}catch{return u}};
+const toRow=(i,lite=false)=>{const u=i.url||'',isData=(i.img||'').startsWith('data:');return[i.n||'',i.p||0,i.c&&i.c!=='MXN'?i.c:'',i.no||'',lite?slim(u):u,isData&&lite?'':i.img||'',i.s&&i.s!==host(u)?i.s:'',i.category||'Otros',i.priority||'media',!!i.bought,i.createdAt||new Date().toISOString()]};
+
+/* Conexión actual de Supabase para mantener los enlaces cortos ya configurados. */
+const SUPABASE_URL='https://vgfdqehatrsscbuewrih.supabase.co';
+const SUPABASE_KEY='sb_publishable_Njv_cL5BYd_vvC9FkxftOQ_1KQWVqC8';
+let lastWhy='';
+const sbOn=()=>/^https:\/\/[\w-]+\.supabase\.co\/?$/.test(SUPABASE_URL)&&SUPABASE_KEY.length>20;
+const sbCall=async(fn,args,ms)=>{const h={'Content-Type':'application/json',Accept:'application/json',apikey:SUPABASE_KEY};if(SUPABASE_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SUPABASE_KEY;const r=await fetch(`${SUPABASE_URL.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',headers:h,body:JSON.stringify(args),signal:AbortSignal.timeout?.(ms||12000)});if(!r.ok){let m='';try{m=(await r.json()).message||''}catch{}const e=new Error(m);e.status=r.status;throw e}return r.json()};
+async function saveShort(payload){if(!sbOn()){lastWhy='falta configurar Supabase';return null}try{const id=await sbCall('create_wishlist',{p_data:payload},15000);if(typeof id==='string'&&/^\w{6,32}$/.test(id))return{provider:'k',id};lastWhy='Supabase no devolvió un código'}catch(e){lastWhy=navigator.onLine===false?'sin conexión':(e.status?`Supabase respondió ${e.status}${e.message?': '+e.message:''}`:'no pude conectar con Supabase')}return null}
+async function loadShort(id){if(!sbOn())throw new Error('Falta configurar Supabase');if(!/^\w{6,32}$/.test(id))throw 0;const d=await sbCall('get_wishlist',{p_id:id});if(!d)throw 0;return d}
+
+/* Autocompletado de datos de producto. */
+const get=u=>fetch(u,{signal:AbortSignal.timeout?.(12000)});
+function ld(d){let p='',c='';const w=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o))return o.forEach(w);if(o.price||o.lowPrice){p=p||o.price||o.lowPrice;c=c||o.priceCurrency||''}Object.values(o).forEach(w)};d.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{w(JSON.parse(s.textContent))}catch{}});return{p,c}}
+const mlItem=u=>{try{const d=decodeURIComponent(u),m=d.match(/(?:wid=|item_id:)(ML[A-Z]\d+)/i)||d.match(/\/(ML[A-Z]-?\d+)-/i);return m?m[1].replace('-','').toUpperCase():''}catch{return''}};
+async function getMeta(url){const o={n:'',img:'',p:null,c:'',s:host(url)},id=mlItem(url);if(id)try{const j=await(await get('https://api.mercadolibre.com/items/'+id)).json();if(j.title)return{...o,n:j.title,p:j.price||null,c:j.currency_id||'',img:j.pictures?.[0]?.secure_url||j.secure_thumbnail||''}}catch{}const z=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,''),h=z(host(url)),clean=()=>{if(/robot check|captcha|access denied|just a moment|attention required|are you a human/i.test(o.n)||z(o.n).length>2&&h.includes(z(o.n))){o.n='';o.img='';o.p=null}};try{const r=await get('https://api.allorigins.win/raw?url='+encodeURIComponent(url));if(r.ok){const d=new DOMParser().parseFromString(await r.text(),'text/html'),m=n=>d.querySelector(`meta[property="${n}"],meta[name="${n}"],meta[itemprop="${n}"]`)?.content||'';o.n=m('og:title')||m('twitter:title')||d.title||'';o.img=m('og:image')||m('twitter:image');o.s=m('og:site_name')||o.s;let p=m('product:price:amount')||m('og:price:amount')||m('price'),c=m('product:price:currency')||m('og:price:currency')||m('priceCurrency');if(!p){const L=ld(d);p=L.p;c=c||L.c}const T=d.querySelector('#productTitle');if(T){o.n=T.textContent.trim();const I=d.querySelector('#landingImage,#imgBlkFront,#ebooksImgBlkFront'),P=d.querySelector('.a-price .a-offscreen,#priceblock_ourprice,#priceblock_dealprice');o.img=I?.getAttribute('data-old-hires')||I?.src||o.img;if(P&&!p)p=P.textContent;const cd=host(d.querySelector('link[rel=canonical]')?.href||url);c=c||(/\.mx$/.test(cd)?'MXN':/\.(es|de|fr|it)$/.test(cd)?'EUR':/amazon\.com$/.test(cd)?'USD':'')}o.p=num(p)||null;o.c=c}}catch{}clean();if(!o.n||!o.img){try{const x=(await(await get('https://api.microlink.io/?url='+encodeURIComponent(url))).json()).data||{};o.n=o.n||x.title||'';o.img=o.img||x.image?.url||''}catch{}clean()}if(o.img)try{o.img=new URL(o.img,url).href}catch{}return o}
+
+/* Interfaz: búsqueda, filtros, tarjetas y métricas. */
+const priorityRank={alta:0,media:1,baja:2};
+function currentItems(){let a=[...S.items];if(activeFilter==='pending')a=a.filter(i=>!i.bought);if(activeFilter==='bought')a=a.filter(i=>i.bought);if(categoryMode!=='all')a=a.filter(i=>i.category===categoryMode);if(searchTerm){const q=searchTerm.toLocaleLowerCase('es');a=a.filter(i=>[i.n,i.no,i.s,i.category].join(' ').toLocaleLowerCase('es').includes(q))}a.sort((x,y)=>{if(sortMode==='name')return x.n.localeCompare(y.n,'es');if(sortMode==='low')return (x.p||Infinity)-(y.p||Infinity);if(sortMode==='high')return (y.p||0)-(x.p||0);if(sortMode==='priority')return priorityRank[x.priority]-priorityRank[y.priority]||new Date(y.createdAt)-new Date(x.createdAt);return new Date(y.createdAt)-new Date(x.createdAt)});return a}
+function renderMetrics(){const n=S.items.length,b=S.items.filter(i=>i.bought).length,p=n-b,percent=n?Math.round(b/n*100):0;const totals={};S.items.forEach(i=>{if(i.p>0&&!i.bought){const c=i.c||'MXN';totals[c]=(totals[c]||0)+i.p}});const totalText=Object.entries(totals).map(([c,v])=>fmt(v,c)).join(' + ');$('#pendingValue').textContent=p;$('#boughtValue').textContent=b;$('#progressText').textContent=percent+'%';$('#progressSub').textContent=n?`${b} de ${n} ${n===1?'deseo conseguido':'deseos conseguidos'}`:'Agrega tu primer deseo para empezar';$('#progressFill').style.width=percent+'%';$('#stats').innerHTML=n?`<b>${n}</b> deseo${n===1?'':'s'} · ${totalText?`<b>${esc(totalText)}</b> pendientes`:'sin precios registrados'}`:'Todavía no hay deseos.'}
+function renderCategoryOptions(){const s=$('#categoryFilter'),old=s.value;s.innerHTML='<option value="all">Todas las categorías</option>'+CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');s.value=CATEGORIES.includes(old)?old:'all'}
+function card(i,index){const im=okImg(i.img),u=okUrl(i.url),initial=((i.n||'').match(/[\p{L}\d]/u)||['•'])[0].toUpperCase(),priorityLabel={alta:'Alta',media:'Media',baja:'Baja'}[i.priority]||'Media';const image=im?`<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="image-placeholder" hidden>${esc(initial)}</div>`:`<div class="image-placeholder">${esc(initial)}</div>`;return `<article class="item-card ${i.id===newItemId?'new-card':''}" data-id="${esc(i.id)}" style="animation-delay:${Math.min(index,8)*35}ms"><div class="item-image">${image}${i.p>0?`<span class="price-pill">${esc(fmt(i.p,i.c))}</span>`:'<span class="price-pill">Precio pendiente</span>'}<span class="status-pill ${i.bought?'bought':''}">${i.bought?'✓ Conseguido':'♡ En la lista'}</span></div><div class="card-content"><div class="card-topline"><span class="category-label">◇ ${esc(i.category||'Otros')}</span><span class="priority ${esc(i.priority)}">${priorityLabel}</span></div><h3>${esc(i.n)}</h3>${i.s?`<p class="store">${esc(i.s)}</p>`:''}${i.no?`<p class="note">${esc(i.no)}</p>`:''}${u?`<a class="card-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver producto ↗</a>`:''}${view?'':`<div class="card-actions"><button class="mark ${i.bought?'done':''}" type="button" data-a="b" data-id="${esc(i.id)}">${i.bought?'✓ Ya lo tengo':'＋ Marcar comprado'}</button><button class="card-icon" type="button" data-a="e" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.n)}" title="Editar">✎</button><button class="card-icon delete" type="button" data-a="d" data-id="${esc(i.id)}" aria-label="Eliminar ${esc(i.n)}" title="Eliminar">×</button></div>`}</div></article>`}
+function renderGrid(){const items=currentItems();$('#resultCount').textContent=`${items.length} ${items.length===1?'artículo':'artículos'}`;const titles={all:'Todos tus deseos',pending:'Por conseguir',bought:'Tus deseos conseguidos'};$('#gridTitle').textContent=categoryMode!=='all'?categoryMode:titles[activeFilter];if(!S.items.length){$('#grid').innerHTML=`<div class="empty"><div class="empty-art">✧</div><h2>${view?'Esta wishlist está vacía':'Tu wishlist comienza aquí'}</h2><p>${view?'La persona que compartió esta lista todavía no ha agregado artículos.':'Agrega eso que te gustaría tener. Puedes incluir una foto, precio y enlace de la tienda.'}</p>${view?'':'<button class="btn" data-a="n" type="button">＋ Agregar mi primer deseo</button>'}</div>`;return}if(!items.length){$('#grid').innerHTML='<div class="empty"><div class="empty-art">⌕</div><h2>No encontramos resultados</h2><p>Prueba con otra búsqueda o cambia los filtros para ver más deseos.</p><button class="btn secondary" type="button" data-a="clear">Limpiar filtros</button></div>';return}$('#grid').innerHTML=items.map(card).join('');newItemId=null}
+function render(){document.body.classList.toggle('view',view);document.title=(S.title||'Wishlist')+' · Mi Wishlist';const t=$('#ttl');if(document.activeElement!==t)t.value=S.title||'Mi Wishlist';t.readOnly=view;renderMetrics();renderGrid();$('#mine').href=location.href.split('#')[0];}
+function setTheme(theme){document.documentElement.dataset.theme=theme;try{localStorage.setItem(THEME_KEY,theme)}catch{}$('#themeToggle').textContent=theme==='dark'?'☀':'☾';$('#themeToggle').title=theme==='dark'?'Cambiar a tema claro':'Cambiar a tema oscuro'}
+function openForm(id){const found=id?S.items.find(x=>String(x.id)===String(id)):null;cur=found?{...found}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),img:'',c:'MXN',category:'Otros',priority:'media',bought:false,createdAt:new Date().toISOString()};$('#dt').textContent=id?'Editar deseo':'Agregar a tu wishlist';$('#u').value=cur.url||'';$('#n').value=cur.n||'';$('#p').value=cur.p||'';$('#no').value=cur.no||'';$('#cat').value=cur.category||'Otros';$('#prio').value=cur.priority||'media';$('#bought').checked=!!cur.bought;$('#c').value=cur.c||'MXN';$('#iu').value=/^https?:/i.test(cur.img)?cur.img:'';say('');preview();$('#dlg').showModal();setTimeout(()=>$('#n').focus(),80)}
+const preview=()=>{const src=okImg(cur?.img);$('#pv').hidden=!src;$('#pvt').hidden=!!src;if(src)$('#pv').src=src;else $('#pv').removeAttribute('src')};
+
+function openDetail(id){
+  const item=S.items.find(x=>String(x.id)===String(id));
+  if(!item)return;
+  const body=$('#detailBody'),img=okImg(item.img),url=okUrl(item.url);
+  body.innerHTML=`${img?`<img class="detail-image" src="${esc(img)}" alt="${esc(item.n)}" referrerpolicy="no-referrer">`:''}
+    <h2 class="detail-title" id="detailTitle">${esc(item.n)}</h2>
+    <div class="detail-meta"><span>${esc(item.category||'Otros')}</span><span>${esc(({alta:'Prioridad alta',media:'Prioridad media',baja:'Prioridad baja'})[item.priority]||'Prioridad media')}</span><span>${item.bought?'✓ Conseguido':'♡ Por conseguir'}</span>${item.p>0?`<span>${esc(fmt(item.p,item.c))}</span>`:''}${item.s?`<span>${esc(item.s)}</span>`:''}</div>
+    ${item.no?`<section style="margin-top:20px"><p class="form-section-title">Descripción / nota personal</p><p class="detail-description">${esc(item.no)}</p></section>`:'<p class="mute" style="margin-top:18px">Este deseo no tiene una descripción adicional.</p>'}
+    ${url?`<a class="btn detail-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver producto ↗</a>`:''}`;
+  $('#detailDlg').showModal();
+}
+$('#detailClose').onclick=()=>$('#detailDlg').close();
+$('#detailDlg').addEventListener('click',e=>{if(e.target===$('#detailDlg'))$('#detailDlg').close()});
+$('#add').onclick=()=>!view&&openForm();$('#mobileAdd').onclick=()=>!view&&openForm();$('#x').onclick=()=>$('#dlg').close();
+$('#grid').addEventListener('click',e=>{if(view){const image=e.target.closest('.item-image');if(image){const card=image.closest('.item-card');if(card)openDetail(card.dataset.id);return}}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;if(a==='n')openForm();else if(a==='clear'){activeFilter='all';searchTerm='';categoryMode='all';$('#search').value='';$('#categoryFilter').value='all';document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));renderGrid()}else if(a==='e')openForm(id);else if(a==='b'){const item=S.items.find(x=>String(x.id)===String(id));if(item){item.bought=!item.bought;persist();render();toast(item.bought?'¡Deseo conseguido!':'Regresó a pendientes')}}else if(a==='d'){const cardEl=b.closest('.item-card');if(deletingIds.has(id))return;if(!confirm('¿Quieres eliminar este deseo?'))return;deletingIds.add(id);cardEl?.classList.add('removing');setTimeout(()=>{S.items=S.items.filter(x=>String(x.id)!==String(id));deletingIds.delete(id);persist();render();toast('Deseo eliminado')},210)}});
+$('#ttl').addEventListener('input',e=>{if(!view){S.title=e.target.value.slice(0,60);persist();document.title=(S.title||'Wishlist')+' · Mi Wishlist'}});
+$('#ttl').addEventListener('blur',()=>{if(!S.title.trim()){S.title='Mi Wishlist';$('#ttl').value=S.title;persist()}renderMetrics()});
+$('#themeToggle').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('#search').addEventListener('input',e=>{searchTerm=e.target.value.trim();renderGrid()});
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderGrid()}));
+$('#categoryFilter').addEventListener('change',e=>{categoryMode=e.target.value;renderGrid()});$('#sortBy').addEventListener('change',e=>{sortMode=e.target.value;renderGrid()});
+$('#up').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){say('Selecciona un archivo de imagen.');return}const objectUrl=URL.createObjectURL(f);const s=await shrink(objectUrl,1000,.82);URL.revokeObjectURL(objectUrl);if(s){cur.img=s;$('#iu').value='';preview();say('Imagen lista.')}else say('No pude leer esa imagen.');e.target.value=''};
+const shrink=(src,max,q)=>new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};im.onerror=()=>ok('');im.src=src});
+$('#iu').oninput=e=>{cur.img=e.target.value.trim();preview()};
+$('#u').onpaste=e=>{const t=e.clipboardData.getData('text'),m=t.match(/https?:\/\/\S+/);if(!m)return;e.preventDefault();$('#u').value=m[0];cur.hint=t.replace(m[0],'').replace(/\s+/g,' ').trim();setTimeout(()=>$('#fetch').click(),60)};
+$('#u').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#fetch').click()}};
+$('#fetch').onclick=async e=>{const b=e.currentTarget,u=$('#u').value.trim();if(!okUrl(u))return say('Pega un enlace completo que empiece con https://');b.disabled=true;b.textContent='Buscando…';say('Leyendo la página del producto…');try{const o=await getMeta(u);if(o.n)$('#n').value=o.n.slice(0,120);else if(cur.hint&&!$('#n').value)$('#n').value=cur.hint.slice(0,120);if(o.p)$('#p').value=o.p;if(o.c&&[...$('#c').options].some(x=>x.value===o.c))$('#c').value=o.c;if(o.img){cur.img=o.img;$('#iu').value=o.img;preview()}cur.s=o.s;say(o.p?'Listo. Revisa los datos y guarda.':(o.n||o.img)?'Encontré algunos datos, pero revisa el precio.':`${o.s||'La tienda'} no deja leer sus datos desde aquí. Puedes completar la información manualmente.`)}catch{say('No pude consultar la tienda. Puedes completar la información manualmente.')}finally{b.disabled=false;b.textContent='Autocompletar'}};
+$('#f').onsubmit=e=>{e.preventDefault();if(!cur)return;const u=$('#u').value.trim();if(u&&!okUrl(u)){say('El enlace debe comenzar con https://');return}delete cur.hint;Object.assign(cur,{n:$('#n').value.trim(),p:num($('#p').value)||null,c:$('#c').value,no:$('#no').value.trim(),url:okUrl(u),s:u?(cur.s||host(u)):'',category:$('#cat').value,priority:$('#prio').value,bought:$('#bought').checked});const k=S.items.findIndex(x=>String(x.id)===String(cur.id));if(k>-1)S.items[k]=cur;else{S.items.unshift(cur);newItemId=cur.id}persist();$('#dlg').close();render();toast(k>-1?'Cambios guardados':'¡Deseo agregado!')};
+
+/* Compartir y exportar/importar una copia de seguridad. */
+async function share(){if(!S.items.length)return toast('Agrega algo antes de compartir');toast('Preparando enlace…');lastWhy='';const base=location.href.split('#')[0],isData=i=>(i.img||'').startsWith('data:'),full=await Promise.all(S.items.map(async i=>isData(i)?{...i,img:await shrink(i.img,240,.5)}:i));const saved=await saveShort({t:S.title,i:full.map(i=>toRow(i))});let link,msg;if(saved){link=`${base}#${saved.provider}=${saved.id}`;msg='Enlace corto listo.'}else{const lost=S.items.filter(isData).length;try{link=base+'#l='+await pack({t:S.title,i:S.items.map(i=>toRow(i,true))});msg=`No se pudo crear el enlace corto (${lastWhy||'sin respuesta'}). Se generó un enlace compacto sin servidor.`+(lost?` Las fotos subidas (${lost}) no se incluyen en este respaldo del enlace.`:'')}catch{link='';msg='No fue posible generar el enlace. Puedes exportar una copia de seguridad.'}}$('#lk').value=link;$('#cp').disabled=!link;$('#wa').hidden=!link;$('#wa').href='https://wa.me/?text='+encodeURIComponent(S.title+'\n'+link);$('#ns').hidden=!navigator.share||!link;$('#sm').textContent=msg;$('#sd').showModal()}
+$('#sh').onclick=share;$('#lk').onclick=e=>e.target.select();$('#cp').onclick=async()=>{const l=$('#lk');try{await navigator.clipboard.writeText(l.value)}catch{l.select();document.execCommand('copy')}$('#sm').textContent='Enlace copiado.'};$('#ns').onclick=()=>navigator.share({title:S.title,text:'Mira mi wishlist',url:$('#lk').value}).catch(()=>{});$('#pdf').onclick=()=>{$('#sd').close();setTimeout(()=>window.print(),250)};$('#cl').onclick=()=>$('#sd').close();
+$('#exportBtn').onclick=()=>{const data={app:'Mi Wishlist',version:2,exportedAt:new Date().toISOString(),title:S.title,items:S.items};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mi-wishlist-respaldo.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Respaldo descargado')};
+$('#importBtn').onclick=()=>$('#backupFile').click();
+$('#backupFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),list=data.items||data.i;if(!Array.isArray(list))throw new Error('Formato inválido');if(!confirm('Importar este respaldo reemplazará la wishlist que tienes abierta. ¿Continuar?'))return;S={title:String(data.title||data.t||'Mi Wishlist').slice(0,60),items:list.map((x,k)=>Array.isArray(x)?normalizeList({i:[x]}).items[0]:normalizeItem(x,k))};persist();activeFilter='all';searchTerm='';categoryMode='all';$('#search').value='';$('#categoryFilter').value='all';document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));$('#sd').close();render();toast('Respaldo restaurado')}catch{toast('No pude leer el respaldo. Comprueba que sea un JSON de Mi Wishlist.')}finally{e.target.value=''}};
+
+/* Inicio: lista local o lista compartida (solo lectura). */
+async function init(){const h=location.hash;view=false;const raw=load();if(raw&&Array.isArray(raw.items))S={title:String(raw.title||'Mi Wishlist'),items:raw.items.map(normalizeItem)};else S={title:'Mi Wishlist',items:[]};if(/^#[kl]=/.test(h)){try{const mode=h[1],val=h.slice(3);if(mode==='k')$('#stats').textContent='Cargando wishlist…';const d=mode==='k'?await loadShort(val):await unpack(val);S=normalizeList(d);view=true}catch{toast('No se pudo abrir esa wishlist')}}render()}
+$('#mine').href=location.href.split('#')[0];addEventListener('hashchange',init);
+renderCategoryOptions();let savedTheme='light';try{savedTheme=localStorage.getItem(THEME_KEY)||'light'}catch{}setTheme(savedTheme==='dark'?'dark':'light');init();
+</script>
+</body>
+</html>
