@@ -1,0 +1,7 @@
+name = "wishlist-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "WISHLISTS"
+id = "c4d886611ee744c2bfbc959c9057c69f"
